@@ -1186,6 +1186,7 @@ function App() {
   const [selectedProject, setSelectedProject] = useState(null);
   const [studioOpen, setStudioOpen] = useState(false);
   const [activeMenu, setActiveMenu] = useState("");
+  const [activeBrowserTab, setActiveBrowserTab] = useState("browser");
   const [activeDialog, setActiveDialog] = useState("");
   const [dialogInputText, setDialogInputText] = useState("");
   const [dialogTargetItem, setDialogTargetItem] = useState(null);
@@ -1225,7 +1226,7 @@ function App() {
 
   useEffect(() => {
     if (!activeMenu) return;
-    function handleDocumentPointerDown(event) {
+    function handleDocumentClick(event) {
       if (!event.target.closest(".daw-menu")) {
         closeMenus();
       }
@@ -1235,10 +1236,10 @@ function App() {
         closeMenus();
       }
     }
-    document.addEventListener("pointerdown", handleDocumentPointerDown);
+    document.addEventListener("click", handleDocumentClick);
     document.addEventListener("keydown", handleDocumentKeyDown);
     return () => {
-      document.removeEventListener("pointerdown", handleDocumentPointerDown);
+      document.removeEventListener("click", handleDocumentClick);
       document.removeEventListener("keydown", handleDocumentKeyDown);
     };
   }, [activeMenu]);
@@ -1266,6 +1267,7 @@ function App() {
   function handleNewWorkspace() {
     setDialogInputText("");
     setActiveDialog("create-workspace");
+    closeMenus();
   }
 
   async function submitCreateWorkspace(e) {
@@ -1298,10 +1300,12 @@ function App() {
   function handleNewProject() {
     if (!hasWorkspace) {
       setError("Create a workspace first from File > New Workspace.");
+      closeMenus();
       return;
     }
     setDialogInputText("");
     setActiveDialog("create-project");
+    closeMenus();
   }
 
   async function submitCreateProject(e) {
@@ -1333,11 +1337,13 @@ function App() {
   function handleRenameProject(projectToRename = selectedProject) {
     if (!projectToRename) {
       setError("Create or open a project before renaming it.");
+      closeMenus();
       return;
     }
     setDialogInputText(projectToRename.title);
     setDialogTargetItem(projectToRename);
     setActiveDialog("rename-project");
+    closeMenus();
   }
 
   async function submitRenameProject(e) {
@@ -1582,6 +1588,7 @@ function App() {
 
   async function handleAnalyze() {
     if (!composition) return;
+    closeMenus();
     await runWithStatus("analyze", async () => {
       const result = await refreshQuality();
       const score = result?.evalReport?.overall_score ?? evaluation?.overall_score;
@@ -1643,6 +1650,7 @@ function App() {
 
   async function handleGenerate() {
     if (!requireWorkspaceProject("compose")) return;
+    closeMenus();
     setGenerationProgress({ agent: "Coordinator Agent", quote: "Analyzing structural references...", node: "reference" });
     await runWithStatus("generate", async () => {
       try {
@@ -1685,6 +1693,7 @@ function App() {
 
   async function handleRefine(target) {
     if (!composition) return;
+    closeMenus();
     await runWithStatus(target, async () => {
       const response = await refineSong(token, target, composition, `Optimize ${target} for ${composition.style} ${composition.mood}.`);
       if (selectedProject) {
@@ -1705,6 +1714,7 @@ function App() {
 
   async function handleSave() {
     if (!draftId || !composition) return;
+    closeMenus();
     await runWithStatus("save", async () => {
       const response = await saveDraft(token, draftId, composition);
       if (selectedProject) {
@@ -1721,6 +1731,7 @@ function App() {
 
   async function handleSaveAs() {
     if (!composition || !selectedWorkspace) return;
+    closeMenus();
     const name = window.prompt("Save as project name", `${composition.title} Copy`);
     if (!name?.trim()) return;
     await runWithStatus("save-as", async () => {
@@ -1751,6 +1762,7 @@ function App() {
 
   async function handleExportCurrent(path, extension) {
     if (!composition) return;
+    closeMenus();
     const exportName = window.prompt("Rename before export", composition.title);
     if (!exportName?.trim()) return;
     await runWithStatus(path, async () => {
@@ -2011,9 +2023,24 @@ function App() {
       <section className="studio-layout">
         <aside className="left-rail">
           <div className="browser-tabs" aria-label="Project browser sections">
-            <button className="active">Browser</button>
-            <button>Clips</button>
-            <button>Agents</button>
+            <button
+              className={activeBrowserTab === "browser" ? "active" : ""}
+              onClick={() => setActiveBrowserTab("browser")}
+            >
+              Browser
+            </button>
+            <button
+              className={activeBrowserTab === "clips" ? "active" : ""}
+              onClick={() => setActiveBrowserTab("clips")}
+            >
+              Clips
+            </button>
+            <button
+              className={activeBrowserTab === "agents" ? "active" : ""}
+              onClick={() => setActiveBrowserTab("agents")}
+            >
+              Agents
+            </button>
           </div>
           <div className="project-context">
             <span>User</span>
@@ -2023,6 +2050,8 @@ function App() {
             <span>Project</span>
             <strong>{projectName || "Create one before composing"}</strong>
           </div>
+          {activeBrowserTab === "browser" && (
+            <>
           <div className="tool-card workspace-browser">
             <div className="card-heading">
               <span><Layers size={16} /> Workspaces</span>
@@ -2139,6 +2168,90 @@ function App() {
               )}
             </div>
           </div>
+            </>
+          )}
+
+          {activeBrowserTab === "clips" && (
+            <>
+              <div className="tool-card">
+                <div className="card-heading">
+                  <span><FileMusic size={16} /> Clips</span>
+                  <button
+                    className="icon-button"
+                    onClick={handleManualCompose}
+                    disabled={!hasWorkspace || !hasProject || Boolean(busyAction)}
+                    title="Create manual clip"
+                  >
+                    +
+                  </button>
+                </div>
+                <div className="clip-list">
+                  {!composition ? (
+                    <p>No clips yet. Create a manual composition or generate a track.</p>
+                  ) : (
+                    composition.sections.map((section, index) => (
+                      <button key={`${section.name}-${index}`} type="button" className="clip-item">
+                        <strong>{section.name || `Section ${index + 1}`}</strong>
+                        <span>{section.bars || 0} bars / {(section.chords || []).join(" - ") || "No chords"}</span>
+                        <small>{section.melody?.length || 0} notes / {section.lyric_lines?.length || 0} lyric lines</small>
+                      </button>
+                    ))
+                  )}
+                </div>
+              </div>
+
+              <div className="tool-card">
+                <div className="card-heading"><Activity size={16} /> Clip Tools</div>
+                <div className="rail-action-stack">
+                  <button onClick={handleManualCompose} disabled={!hasWorkspace || !hasProject || Boolean(busyAction)}>
+                    Manual Compose
+                  </button>
+                  <button onClick={() => handleRefine("arrangement")} disabled={!composition || Boolean(busyAction)}>
+                    Polish Arrangement
+                  </button>
+                  <button onClick={() => handleRefine("melody")} disabled={!composition || Boolean(busyAction)}>
+                    Regenerate Melody
+                  </button>
+                </div>
+              </div>
+            </>
+          )}
+
+          {activeBrowserTab === "agents" && (
+            <>
+              <div className="tool-card">
+                <div className="card-heading"><Sparkles size={16} /> Agents</div>
+                <div className="agent-list">
+                  {AGENTS.map((agent) => (
+                    <div key={agent.id} className={generationProgress?.node === agent.id ? "agent-row active" : "agent-row"}>
+                      <span>{agent.name}</span>
+                      <small>{generationProgress?.node === agent.id ? "Working" : "Ready"}</small>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="tool-card">
+                <div className="card-heading"><Gauge size={16} /> Agent Control</div>
+                <div className="agent-status-panel">
+                  <span>Provider</span>
+                  <strong>{provider?.model || "Loading provider"}</strong>
+                  <span>Architecture</span>
+                  <strong>{provider?.architecture?.replaceAll("_", " ") || "Not ready"}</strong>
+                  <span>Current Task</span>
+                  <strong>{generationProgress?.agent || busyAction || "Idle"}</strong>
+                </div>
+                <div className="rail-action-stack">
+                  <button onClick={handleGenerate} disabled={!hasWorkspace || !hasProject || Boolean(busyAction)}>
+                    AI Compose Track
+                  </button>
+                  <button onClick={handleAnalyze} disabled={!composition || Boolean(busyAction)}>
+                    Analyze Project
+                  </button>
+                </div>
+              </div>
+            </>
+          )}
         </aside>
 
         <section className="arrangement-pane">

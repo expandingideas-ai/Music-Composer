@@ -1230,7 +1230,7 @@ p {
 
 .topbar {
   position: relative;
-  z-index: 60;
+  z-index: 120;
   min-width: 0;
   display: grid;
   grid-template-columns: 270px minmax(330px, 1fr) minmax(260px, 450px);
@@ -1241,6 +1241,7 @@ p {
   background:
     linear-gradient(180deg, #1c242c, #11171d 70%, #0c1015);
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset;
+  overflow: visible;
 }
 
 .brand-lockup {
@@ -1282,9 +1283,7 @@ p {
   align-items: center;
   gap: 5px;
   padding: 5px;
-  overflow-x: auto;
-  overflow-y: visible;
-  -webkit-overflow-scrolling: touch;
+  overflow: visible;
   scrollbar-width: none;
   background: #0b1015;
   border: 1px solid #2c3740;
@@ -1324,7 +1323,7 @@ p {
 
 .menu-popover {
   position: absolute;
-  z-index: 90;
+  z-index: 180;
   top: calc(100% + 14px);
   left: 0;
   width: 232px;
@@ -1927,6 +1926,87 @@ select {
 .draft-list small {
   color: var(--muted);
   font-size: 11px;
+}
+
+.clip-list,
+.agent-list,
+.rail-action-stack {
+  display: grid;
+  gap: 8px;
+}
+
+.clip-list p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.clip-item,
+.rail-action-stack button {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  min-height: 42px;
+  padding: 10px;
+  color: var(--soft);
+  background: #111820;
+  border: 1px solid #303d48;
+  text-align: left;
+}
+
+.clip-item:hover,
+.rail-action-stack button:hover:not(:disabled) {
+  color: var(--text);
+  background: linear-gradient(90deg, rgba(19, 214, 200, 0.18), rgba(87, 168, 255, 0.08)), #142028;
+  border-color: var(--teal);
+}
+
+.clip-item strong,
+.agent-row span,
+.agent-status-panel strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.clip-item span,
+.clip-item small,
+.agent-row small,
+.agent-status-panel span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.agent-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  min-height: 38px;
+  padding: 9px 10px;
+  background: #111820;
+  border: 1px solid #303d48;
+}
+
+.agent-row.active {
+  background: linear-gradient(90deg, rgba(19, 214, 200, 0.22), rgba(227, 87, 168, 0.1)), #142028;
+  border-color: var(--teal);
+}
+
+.agent-status-panel {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr);
+  gap: 7px 9px;
+  margin-bottom: 10px;
+  padding: 10px;
+  background: #0b1015;
+  border: 1px solid #2d3842;
+}
+
+.agent-status-panel strong {
+  color: var(--soft);
+  font-size: 12px;
+  text-transform: capitalize;
 }
 
 .transport-bar {
