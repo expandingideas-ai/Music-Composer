@@ -84,6 +84,9 @@ Then open it:
 notepad backend\.env
 ```
 
+```text
+Don't forget to unzip  D:\Music_composer\backend\tools both file unzip
+```
 Update these important values:
 
 ```text
