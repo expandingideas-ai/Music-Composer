@@ -255,18 +255,6 @@ Place screenshots in a folder like:
 <img width="1896" height="890" alt="dashboard one" src="https://github.com/user-attachments/assets/54598b4b-e683-41a4-960a-3a4e833f12aa" />
 <img width="1891" height="906" alt="login" src="https://github.com/user-attachments/assets/17fccdd6-51d3-4d0d-ac16-fafc5da63357" />
 <img width="1902" height="900" alt="databse" src="https://github.com/user-attachments/assets/46257ed6-e472-4cea-80ab-2de0506f788b" />
-<img width="1896" height="890" alt="dashboard one" src="https://github.com/user-attachments/assets/50f95861-52a9-436c-a1ac-28864f2c2c96" />
-<img width="1891" height="906" alt="login" src="https://github.com/user-attachments/assets/e0fc3f22-1fe4-46f7-b200-7eed5053bd32" />
-<img width="1902" height="900" alt="databse" src="https://github.com/user-attachments/assets/c4e4335e-39f2-4e25-9041-f5bc1679f77c" />
-<img width="1907" height="912" alt="dashboard" src="https://github.com/user-attachments/assets/baf5e274-9637-470c-adc1-09566218a9ee" />
-<img width="1891" height="906" alt="login" src="https://github.com/user-attachments/assets/7d89ad1c-102b-4e18-bb66-3899352f8d98" />
-<img width="1902" height="900" alt="databse" src="https://github.com/user-attachments/assets/11edd2c9-1849-4641-9eed-6945181124d5" />
-<img width="1907" height="912" alt="dashboard" src="https://github.com/user-attachments/assets/00e5d87e-64f5-4491-b8f9-68f84aa00790" />
-<img width="1896" height="890" alt="dashboard one" src="https://github.com/user-attachments/assets/7c4b97ae-cd7e-45ce-a7f0-4d074ca8344e" />
-<img width="1902" height="900" alt="databse" src="https://github.com/user-attachments/assets/3c137ec9-3ac8-4bd2-8cb6-ed6ec9eccb18" />
-<img width="1907" height="912" alt="dashboard" src="https://github.com/user-attachments/assets/da04a3ab-1d51-4618-89fb-5ad2d353ae75" />
-<img width="1896" height="890" alt="dashboard one" src="https://github.com/user-attachments/assets/511cf28b-67b9-4c18-8519-fcebd218762c" />
-<img width="1891" height="906" alt="login" src="https://github.com/user-attachments/assets/088887ef-ed1c-4e23-bbdd-3e7bb737f43b" />
 
 ```text
 docs/screenshots/
