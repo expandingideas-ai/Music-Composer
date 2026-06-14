@@ -1,4 +1,4 @@
-<img width="800" height="667" alt="image" src="https://github.com/user-attachments/assets/8071af3e-bd3c-47c5-b7fe-46102239555a" />
+<img width="800" height="567" alt="image" src="https://github.com/user-attachments/assets/8071af3e-bd3c-47c5-b7fe-46102239555a" />
 
 # Maestro Studio - AI Music Composer
 
