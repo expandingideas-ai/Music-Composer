@@ -248,14 +248,16 @@ For separate frontend/backend deployment, keep the backend connected to Neon/Pos
 
 ## Screenshots
 
-Place screenshots in a folder like:
-
-
-<img width="1907" height="912" alt="dashboard" src="https://github.com/user-attachments/assets/2f50a569-07ab-4106-b207-288a676ea42f" />
-<img width="1896" height="890" alt="dashboard one" src="https://github.com/user-attachments/assets/54598b4b-e683-41a4-960a-3a4e833f12aa" />
-<img width="1891" height="906" alt="login" src="https://github.com/user-attachments/assets/17fccdd6-51d3-4d0d-ac16-fafc5da63357" />
-<img width="1902" height="900" alt="databse" src="https://github.com/user-attachments/assets/46257ed6-e472-4cea-80ab-2de0506f788b" />
-
+<table>
+  <tr>
+    <td><img width="100%" alt="dashboard" src="https://github.com/user-attachments/assets/2f50a569-07ab-4106-b207-288a676ea42f" /></td>
+    <td><img width="100%" alt="dashboard one" src="https://github.com/user-attachments/assets/54598b4b-e683-41a4-960a-3a4e833f12aa" /></td>
+  </tr>
+  <tr>
+    <td><img width="100%" alt="login" src="https://github.com/user-attachments/assets/17fccdd6-51d3-4d0d-ac16-fafc5da63357" /></td>
+    <td><img width="100%" alt="database" src="https://github.com/user-attachments/assets/46257ed6-e472-4cea-80ab-2de0506f788b" /></td>
+  </tr>
+</table>
 ```text
 docs/screenshots/
 ```
