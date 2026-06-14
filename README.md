@@ -250,6 +250,24 @@ For separate frontend/backend deployment, keep the backend connected to Neon/Pos
 
 Place screenshots in a folder like:
 
+
+<img width="1907" height="912" alt="dashboard" src="https://github.com/user-attachments/assets/2f50a569-07ab-4106-b207-288a676ea42f" />
+<img width="1896" height="890" alt="dashboard one" src="https://github.com/user-attachments/assets/54598b4b-e683-41a4-960a-3a4e833f12aa" />
+<img width="1891" height="906" alt="login" src="https://github.com/user-attachments/assets/17fccdd6-51d3-4d0d-ac16-fafc5da63357" />
+<img width="1902" height="900" alt="databse" src="https://github.com/user-attachments/assets/46257ed6-e472-4cea-80ab-2de0506f788b" />
+<img width="1896" height="890" alt="dashboard one" src="https://github.com/user-attachments/assets/50f95861-52a9-436c-a1ac-28864f2c2c96" />
+<img width="1891" height="906" alt="login" src="https://github.com/user-attachments/assets/e0fc3f22-1fe4-46f7-b200-7eed5053bd32" />
+<img width="1902" height="900" alt="databse" src="https://github.com/user-attachments/assets/c4e4335e-39f2-4e25-9041-f5bc1679f77c" />
+<img width="1907" height="912" alt="dashboard" src="https://github.com/user-attachments/assets/baf5e274-9637-470c-adc1-09566218a9ee" />
+<img width="1891" height="906" alt="login" src="https://github.com/user-attachments/assets/7d89ad1c-102b-4e18-bb66-3899352f8d98" />
+<img width="1902" height="900" alt="databse" src="https://github.com/user-attachments/assets/11edd2c9-1849-4641-9eed-6945181124d5" />
+<img width="1907" height="912" alt="dashboard" src="https://github.com/user-attachments/assets/00e5d87e-64f5-4491-b8f9-68f84aa00790" />
+<img width="1896" height="890" alt="dashboard one" src="https://github.com/user-attachments/assets/7c4b97ae-cd7e-45ce-a7f0-4d074ca8344e" />
+<img width="1902" height="900" alt="databse" src="https://github.com/user-attachments/assets/3c137ec9-3ac8-4bd2-8cb6-ed6ec9eccb18" />
+<img width="1907" height="912" alt="dashboard" src="https://github.com/user-attachments/assets/da04a3ab-1d51-4618-89fb-5ad2d353ae75" />
+<img width="1896" height="890" alt="dashboard one" src="https://github.com/user-attachments/assets/511cf28b-67b9-4c18-8519-fcebd218762c" />
+<img width="1891" height="906" alt="login" src="https://github.com/user-attachments/assets/088887ef-ed1c-4e23-bbdd-3e7bb737f43b" />
+
 ```text
 docs/screenshots/
 ```
@@ -257,27 +275,7 @@ docs/screenshots/
 Example README image format:
 
 ```md
-!<img width="1907" height="912" alt="dashboard" src="https://github.com/user-attachments/assets/daab07a1-aa98-4903-be4d-b39b7033da9f" />
-<img width="1896" height="890" alt="dashboard one" src="https://github.com/user-attachments/assets/40e6a3e5-1dec-491c-acbb-44d92c19a60f" />
-<img width="1891" height="906" alt="login" src="https://github.com/user-attachments/assets/08cd4490-c9ee-4732-a49f-9c92c03d54bc" />
-<img width="1902" height="900" alt="databse" src="https://github.com/user-attachments/assets/50bfc27b-e565-4ec2-9532-2605e512bb2f" />
-<img width="1896" height="890" alt="dashboard one" src="https://github.com/user-attachments/assets/7862f88c-0faa-4caf-83ff-0f148d27e171" />
-<img width="1891" height="906" alt="login" src="https://github.com/user-attachments/assets/df24bbb9-9e29-429d-9583-2de5c0773868" />
-<img width="1902" height="900" alt="databse" src="https://github.com/user-attachments/assets/abbdaf53-ecb9-4557-b21a-d97152f3b372" />
-<img width="1907" height="912" alt="dashboard" src="https://github.com/user-attachments/assets/6a957ad7-6799-4443-9bc2-4dcd74aaa9c9" />
-<img width="1891" height="906" alt="login" src="https://github.com/user-attachments/assets/4072891d-63ef-4136-9dd0-d2095002fbdc" />
-<img width="1902" height="900" alt="databse" src="https://github.com/user-attachments/assets/47aab045-028c-4b5c-9815-20cdad8d7f66" />
-<img width="1907" height="912" alt="dashboard" src="https://github.com/user-attachments/assets/b6112fca-3348-482b-a259-b6573044a998" />
-<img width="1896" height="890" alt="dashboard one" src="https://github.com/user-attachments/assets/7636c14b-9450-45c9-a6ef-72c9774f23c4" />
-<img width="1902" height="900" alt="databse" src="https://github.com/user-attachments/assets/9ef3107a-9092-45b7-93d9-7904eea7601f" />
-<img width="1907" height="912" alt="dashboard" src="https://github.com/user-attachments/assets/be1fbee5-1f22-4740-b745-7f8335bcc53c" />
-<img width="1896" height="890" alt="dashboard one" src="https://github.com/user-attachments/assets/e4ef3e63-08b3-4560-b98e-38f5be9bf82f" />
-<img width="1891" height="906" alt="login" src="https://github.com/user-attachments/assets/875f0bc1-c463-4a94-9310-397d0870e85f" />
-[Dashboard](docs/screenshots/dashboard.png)
 
-![Studio](docs/screenshots/studio.png)
-
-![Composer](docs/screenshots/composer.png)
 ```
 
 Keep one blank line between screenshots so the README has clean spacing.
