@@ -282,9 +282,9 @@ npm run build
 Run backend tests:
 
 ```powershell
-cd D:\Music_composer
-(Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned) ; (& d:\Music_composer\.venv\Scripts\Activate.ps1)
-pytest backend\tests
+cd D:\Music_composer (Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned) ; (& d:\Music_composer\.venv\Scripts\Activate.ps1)
+cd frontend
+py app.py
 ```
 
 ## Troubleshooting
