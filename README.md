@@ -257,7 +257,23 @@ docs/screenshots/
 Example README image format:
 
 ```md
-![Dashboard](docs/screenshots/dashboard.png)
+!<img width="1907" height="912" alt="dashboard" src="https://github.com/user-attachments/assets/daab07a1-aa98-4903-be4d-b39b7033da9f" />
+<img width="1896" height="890" alt="dashboard one" src="https://github.com/user-attachments/assets/40e6a3e5-1dec-491c-acbb-44d92c19a60f" />
+<img width="1891" height="906" alt="login" src="https://github.com/user-attachments/assets/08cd4490-c9ee-4732-a49f-9c92c03d54bc" />
+<img width="1902" height="900" alt="databse" src="https://github.com/user-attachments/assets/50bfc27b-e565-4ec2-9532-2605e512bb2f" />
+<img width="1896" height="890" alt="dashboard one" src="https://github.com/user-attachments/assets/7862f88c-0faa-4caf-83ff-0f148d27e171" />
+<img width="1891" height="906" alt="login" src="https://github.com/user-attachments/assets/df24bbb9-9e29-429d-9583-2de5c0773868" />
+<img width="1902" height="900" alt="databse" src="https://github.com/user-attachments/assets/abbdaf53-ecb9-4557-b21a-d97152f3b372" />
+<img width="1907" height="912" alt="dashboard" src="https://github.com/user-attachments/assets/6a957ad7-6799-4443-9bc2-4dcd74aaa9c9" />
+<img width="1891" height="906" alt="login" src="https://github.com/user-attachments/assets/4072891d-63ef-4136-9dd0-d2095002fbdc" />
+<img width="1902" height="900" alt="databse" src="https://github.com/user-attachments/assets/47aab045-028c-4b5c-9815-20cdad8d7f66" />
+<img width="1907" height="912" alt="dashboard" src="https://github.com/user-attachments/assets/b6112fca-3348-482b-a259-b6573044a998" />
+<img width="1896" height="890" alt="dashboard one" src="https://github.com/user-attachments/assets/7636c14b-9450-45c9-a6ef-72c9774f23c4" />
+<img width="1902" height="900" alt="databse" src="https://github.com/user-attachments/assets/9ef3107a-9092-45b7-93d9-7904eea7601f" />
+<img width="1907" height="912" alt="dashboard" src="https://github.com/user-attachments/assets/be1fbee5-1f22-4740-b745-7f8335bcc53c" />
+<img width="1896" height="890" alt="dashboard one" src="https://github.com/user-attachments/assets/e4ef3e63-08b3-4560-b98e-38f5be9bf82f" />
+<img width="1891" height="906" alt="login" src="https://github.com/user-attachments/assets/875f0bc1-c463-4a94-9310-397d0870e85f" />
+[Dashboard](docs/screenshots/dashboard.png)
 
 ![Studio](docs/screenshots/studio.png)
 
