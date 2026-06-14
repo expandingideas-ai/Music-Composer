@@ -1,3 +1,5 @@
+<img width="1102" height="667" alt="image" src="https://github.com/user-attachments/assets/8071af3e-bd3c-47c5-b7fe-46102239555a" />
+
 # Maestro Studio - AI Music Composer
 
 Maestro Studio is a full-stack AI music composition tool. It has a FastAPI backend for generation, validation, storage, preview/export, and auth, plus a React/Vite frontend for workspaces, projects, editing, previewing, and exporting music.
