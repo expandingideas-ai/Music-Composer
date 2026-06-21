@@ -1,3 +1,5 @@
+<img width="800" height="567" alt="image" src="https://github.com/user-attachments/assets/8071af3e-bd3c-47c5-b7fe-46102239555a" />
+
 # Maestro Studio - AI Music Composer
 
 Maestro Studio is a full-stack AI music composition tool. It has a FastAPI backend for generation, validation, storage, preview/export, and auth, plus a React/Vite frontend for workspaces, projects, editing, previewing, and exporting music.
@@ -82,6 +84,9 @@ Then open it:
 notepad backend\.env
 ```
 
+```text
+Don't forget to unzip  D:\Music_composer\backend\tools both file unzip
+```
 Update these important values:
 
 ```text
@@ -248,8 +253,16 @@ For separate frontend/backend deployment, keep the backend connected to Neon/Pos
 
 ## Screenshots
 
-Place screenshots in a folder like:
-
+<table>
+  <tr>
+    <td><img width="100%" alt="dashboard" src="https://github.com/user-attachments/assets/2f50a569-07ab-4106-b207-288a676ea42f" /></td>
+    <td><img width="100%" alt="dashboard one" src="https://github.com/user-attachments/assets/54598b4b-e683-41a4-960a-3a4e833f12aa" /></td>
+  </tr>
+  <tr>
+    <td><img width="100%" alt="login" src="https://github.com/user-attachments/assets/17fccdd6-51d3-4d0d-ac16-fafc5da63357" /></td>
+    <td><img width="100%" alt="database" src="https://github.com/user-attachments/assets/46257ed6-e472-4cea-80ab-2de0506f788b" /></td>
+  </tr>
+</table>
 ```text
 docs/screenshots/
 ```
@@ -257,11 +270,7 @@ docs/screenshots/
 Example README image format:
 
 ```md
-![Dashboard](docs/screenshots/dashboard.png)
 
-![Studio](docs/screenshots/studio.png)
-
-![Composer](docs/screenshots/composer.png)
 ```
 
 Keep one blank line between screenshots so the README has clean spacing.
@@ -278,9 +287,9 @@ npm run build
 Run backend tests:
 
 ```powershell
-cd D:\Music_composer
-(Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned) ; (& d:\Music_composer\.venv\Scripts\Activate.ps1)
-pytest backend\tests
+cd D:\Music_composer (Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned) ; (& d:\Music_composer\.venv\Scripts\Activate.ps1)
+cd frontend
+py app.py
 ```
 
 ## Troubleshooting
