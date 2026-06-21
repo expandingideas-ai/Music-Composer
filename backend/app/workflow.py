@@ -223,11 +223,13 @@ class AgentState(TypedDict):
     lyrics: Optional[Dict[str, Any]]
     ai_lyrics: Optional[Dict[str, Any]]
     arrangement: Optional[Dict[str, Any]]
+    lyrics_sentiment: Optional[Dict[str, Any]]
     
     # Outputs
     safe_composition: Optional[Composition]
     balanced_composition: Optional[Composition]
     wild_composition: Optional[Composition]
+
 
 def get_llm(temperature: float = 0.7) -> ChatOpenAI:
     settings = get_settings()
@@ -321,6 +323,7 @@ Requirements:
 - Section names must be chosen from style vocabulary: {blueprint["sections"]}.
 """.strip()
 
+
 def build_theorist_prompt(request: ComposeRequest, state: AgentState) -> str:
     blueprint = _style_blueprint(request.style)
     patterns_json = json.dumps(state.get("reference_patterns") or {})
@@ -330,6 +333,19 @@ def build_theorist_prompt(request: ComposeRequest, state: AgentState) -> str:
         beats_per_bar = int(request.time_signature.split("/")[0])
     except (ValueError, IndexError):
         beats_per_bar = 4
+
+    sentiment_guide = ""
+    sentiment_info = state.get("lyrics_sentiment")
+    if sentiment_info:
+        label = sentiment_info.get("label", "neutral")
+        score = sentiment_info.get("score", 1.0)
+        sentiment_guide = f"\nLYRICS SENTIMENT GUIDANCE (Enforce matching harmonic mood):\n- The predicted sentiment of the lyrics is '{label}' (confidence: {score:.2f}).\n"
+        if label == "negative":
+            sentiment_guide += "- PREFER minor chord colors, slow or heavy harmonic pacing, and tense progressions to match this negative/sad sentiment.\n"
+        elif label == "positive":
+            sentiment_guide += "- PREFER major chord colors, brighter or energetic chord voicing shifts, and optimistic cadences to match this positive/joyful sentiment.\n"
+        else:
+            sentiment_guide += "- Use standard neutral/balanced chord transitions that match the requested genre and mood.\n"
 
     return f"""
 AGENT: Theorist Agent — Music Theory & Harmony Expert.
@@ -355,7 +371,7 @@ COMPOSITION CONTEXT:
 - Style: {request.style} | Mood: {request.mood}
 - Time signature: {request.time_signature} = {beats_per_bar} beats per bar
 - Total bars per section: see coordinator plan
-
+{sentiment_guide}
 STYLE GUIDE FOR {request.style.upper()}:
 - Idiomatic progressions: {prog_guide.get("progressions", "Use genre-appropriate chords")}
 - Chord rhythm pattern: {prog_guide.get("rhythm", "4 beats per chord")}
@@ -371,7 +387,7 @@ SECTION ROLE GUIDANCE:
 - Bridge/Break/Solo: Maximum harmonic contrast. Consider parallel minor, borrowed chords.
 
 THEORY RULES:
-1. ALL chords must be diatonic to {request.key} or tastefully borrowed (e.g., bVII, bVI, iv in major).
+1. ALL chords must be diatonic to {request.key} or tastesfully borrowed (e.g., bVII, bVI, iv in major).
 2. chord_events duration_beats for each section MUST sum to exactly: bars × {beats_per_bar}.
 3. Use only parseable chord symbols: C, Am, G7, Fmaj7, Dm9, Esus4, A5, Bb, etc.
 4. The flat "chords" array must list chord names in the same order as chord_events.
@@ -394,6 +410,20 @@ def build_composer_prompt(request: ComposeRequest, state: AgentState) -> str:
     blueprint = _style_blueprint(request.style)
     plan_json = json.dumps(state.get("plan") or {})
     chord_json = json.dumps(state.get("chords") or {})
+
+    sentiment_guide = ""
+    sentiment_info = state.get("lyrics_sentiment")
+    if sentiment_info:
+        label = sentiment_info.get("label", "neutral")
+        score = sentiment_info.get("score", 1.0)
+        sentiment_guide = f"\nLYRICS SENTIMENT GUIDANCE (Enforce matching melodic contour):\n- The predicted sentiment of the lyrics is '{label}' (confidence: {score:.2f}).\n"
+        if label == "negative":
+            sentiment_guide += "- PREFER lower melodic contour, stepwise descents, expressive pauses, and somber intervals to match this negative/sad sentiment.\n"
+        elif label == "positive":
+            sentiment_guide += "- PREFER rising melodic phrases, wider soaring leaps on chorus, and upbeat syncopation to match this positive/joyful sentiment.\n"
+        else:
+            sentiment_guide += "- Match the default genre melody contour.\n"
+
     return f"""
 AGENT: Composer Agent.
 Write symbolic melody notes for each section. Return JSON only:
@@ -414,7 +444,7 @@ Coordinator plan:
 
 Theorist chord progression:
 {chord_json}
-
+{sentiment_guide}
 Rules:
 - Style: {request.style}; Key: {request.key}; Tempo: {request.tempo_bpm}; Time: {request.time_signature}.
 - Melody direction for {request.style}: {blueprint["melody"]}.
@@ -485,6 +515,20 @@ def build_improvisor_prompt(request: ComposeRequest, state: AgentState) -> str:
     plan_json = json.dumps(state.get("plan") or {})
     chord_json = json.dumps(state.get("chords") or {})
     melody_json = json.dumps(state.get("melody") or {})
+
+    sentiment_guide = ""
+    sentiment_info = state.get("lyrics_sentiment")
+    if sentiment_info:
+        label = sentiment_info.get("label", "neutral")
+        score = sentiment_info.get("score", 1.0)
+        sentiment_guide = f"\nLYRICS SENTIMENT GUIDANCE (Enforce matching groove mood):\n- The predicted sentiment of the lyrics is '{label}' (confidence: {score:.2f}).\n"
+        if label == "negative":
+            sentiment_guide += "- PREFER warmer or darker instrumentation tones, subtle percussion swells, and somber bass/drum variations.\n"
+        elif label == "positive":
+            sentiment_guide += "- PREFER punchier drum patterns, brighter instrumental fills, and high-energy transitions.\n"
+        else:
+            sentiment_guide += "- Match the default genre rhythm dynamics.\n"
+
     return f"""
 AGENT: Improvisor Agent.
 Improvise on the chords and melody. Add variations, embellishments, fills, and write bassline/drum pattern guidance.
@@ -514,7 +558,7 @@ Base chords:
 
 Base melody:
 {melody_json}
-
+{sentiment_guide}
 Rules:
 - Enhance chord voicings (e.g. C -> Cmaj7 or Cadd9 if appropriate for {request.style}).
 - Add small melodic fills or rhythm adjustments.
@@ -557,7 +601,7 @@ def build_director_prompt(request: ComposeRequest, state: AgentState, tier: str,
             "bars": section["bars"],
             "chord_events": final_chord_events,
             "chords": final_chords,
-            "melody": final_melody[:12],  # keep concise
+            "melody": final_melody[:24],  # keep concise but expanded
             "lyric_lines": lyric_section.get("lyric_lines") or []
         })
         
@@ -576,6 +620,13 @@ def build_director_prompt(request: ComposeRequest, state: AgentState, tier: str,
         "originality_notes": improv.get("originality_notes", [])[:12]
     }
     
+    sentiment_guide = ""
+    sentiment_info = state.get("lyrics_sentiment")
+    if sentiment_info:
+        label = sentiment_info.get("label", "neutral")
+        score = sentiment_info.get("score", 1.0)
+        sentiment_guide = f"- Lyrics Sentiment: {label} (confidence: {score:.2f})\n- Enforce musical energy, instrumentation, and mixing to match this sentiment.\n"
+
     return f"""
 AGENT: Director Agent ({tier.upper()} variant).
 Your task is to compile the final composition JSON for the {tier.upper()} tier.
@@ -584,7 +635,7 @@ Theme details:
 Style: {request.style}
 Mood: {request.mood}
 Key: {request.key}
-
+{sentiment_guide}
 Input musical draft:
 {json.dumps(context)}
 
@@ -634,8 +685,8 @@ CRITICAL OUTPUT RULES:
 - Output ONLY valid JSON. No markdown fences, no commentary, no extra text.
 - chord_events durations must sum to bars × beats_per_bar for each section.
 - chord_events and chords must stay in sync (same chords, same order).
-- melody: max 12 notes per section. lyric_lines and lyric_chord_lines: max 6 per section.
-- lyrics: max 16 total. style_notes + originality_notes: max 6 each.
+- melody: max 24 notes per section. lyric_lines and lyric_chord_lines: max 12 per section.
+- lyrics: max 32 total. style_notes + originality_notes: max 12 each.
 """.strip()
 
 # ----------------- LangGraph Nodes -----------------
@@ -841,6 +892,19 @@ async def director_node(state: AgentState) -> Dict[str, Any]:
         "wild_composition": wild_comp
     }
 
+async def sentiment_node(state: AgentState) -> Dict[str, Any]:
+    logger.info("Running Sentiment Agent (AgSentiment)")
+    # Analyze either custom user lyrics or generated AI lyrics
+    lyrics_source = state.get("lyrics") or {}
+    lyrics_list = lyrics_source.get("lyrics", [])
+    if not lyrics_list and state["request"].custom_lyrics:
+        lyrics_list = [state["request"].custom_lyrics]
+    
+    from .sentiment import analyze_lyrics_sentiment
+    sentiment_res = analyze_lyrics_sentiment(lyrics_list)
+    logger.info("Lyrics sentiment analysis result: %s", sentiment_res)
+    return {"lyrics_sentiment": sentiment_res}
+
 # ----------------- Build and Compile Graph -----------------
 
 def create_workflow() -> StateGraph:
@@ -848,18 +912,20 @@ def create_workflow() -> StateGraph:
     
     # Add Nodes
     workflow.add_node("reference", reference_node)
+    workflow.add_node("lyricist", lyricist_node)
+    workflow.add_node("sentiment", sentiment_node)
     workflow.add_node("theorist", theorist_node)
     workflow.add_node("composer", composer_node)
-    workflow.add_node("lyricist", lyricist_node)
     workflow.add_node("improvisor", improvisor_node)
     workflow.add_node("director", director_node)
     
     # Set Entry Point and Edges
     workflow.set_entry_point("reference")
-    workflow.add_edge("reference", "theorist")
+    workflow.add_edge("reference", "lyricist")
+    workflow.add_edge("lyricist", "sentiment")
+    workflow.add_edge("sentiment", "theorist")
     workflow.add_edge("theorist", "composer")
-    workflow.add_edge("composer", "lyricist")
-    workflow.add_edge("lyricist", "improvisor")
+    workflow.add_edge("composer", "improvisor")
     workflow.add_edge("improvisor", "director")
     workflow.add_edge("director", END)
     
@@ -880,6 +946,7 @@ async def stream_composition_workflow(request: ComposeRequest) -> AsyncGenerator
         "lyrics": None,
         "ai_lyrics": None,
         "arrangement": None,
+        "lyrics_sentiment": None,
         "safe_composition": None,
         "balanced_composition": None,
         "wild_composition": None,
@@ -887,18 +954,20 @@ async def stream_composition_workflow(request: ComposeRequest) -> AsyncGenerator
     
     agent_names = {
         "reference": "Coordinator Agent",
+        "lyricist": "Lyricist Agent",
+        "sentiment": "Sentiment Agent",
         "theorist": "Theorist Agent",
         "composer": "Composer Agent",
-        "lyricist": "Lyricist Agent",
         "improvisor": "Improvisor Agent",
         "director": "Director Agent"
     }
 
     quotes = {
         "reference": "Analyzing structural references...",
+        "lyricist": "Generating lyrics...",
+        "sentiment": "Analyzing lyrics sentiment...",
         "theorist": "Designing chord progressions...",
         "composer": "Writing the melody...",
-        "lyricist": "Generating lyrics...",
         "improvisor": "Adding variations and fills...",
         "director": "Arranging and producing final stems..."
     }
@@ -914,10 +983,11 @@ async def stream_composition_workflow(request: ComposeRequest) -> AsyncGenerator
             break
             
         next_node_map = {
-            "reference": "theorist",
+            "reference": "lyricist",
+            "lyricist": "sentiment",
+            "sentiment": "theorist",
             "theorist": "composer",
-            "composer": "lyricist",
-            "lyricist": "improvisor",
+            "composer": "improvisor",
             "improvisor": "director"
         }
         next_node = next_node_map.get(node_name)

@@ -27,6 +27,7 @@ def test_langgraph_workflow_compiles() -> None:
     assert "theorist" in nodes
     assert "composer" in nodes
     assert "lyricist" in nodes
+    assert "sentiment" in nodes
     assert "improvisor" in nodes
     assert "director" in nodes
 

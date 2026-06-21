@@ -57,9 +57,10 @@ const WORKSPACE_STORAGE_KEY = "maestro-studio-workspace";
 
 const AGENTS = [
   { id: "reference", name: "Coordinator" },
+  { id: "lyricist", name: "Lyricist" },
+  { id: "sentiment", name: "Sentiment" },
   { id: "theorist", name: "Theorist" },
   { id: "composer", name: "Composer" },
-  { id: "lyricist", name: "Lyricist" },
   { id: "improvisor", name: "Improvisor" },
   { id: "director", name: "Director" }
 ];

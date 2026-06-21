@@ -185,8 +185,18 @@ Requirements:
 """.strip()
 
 
-def build_chord_agent_prompt(request: ComposeRequest, plan: Dict[str, Any]) -> str:
+def build_chord_agent_prompt(request: ComposeRequest, plan: Dict[str, Any], sentiment_info: Dict[str, Any] = None) -> str:
     blueprint = _style_blueprint(request.style)
+    sentiment_guide = ""
+    if sentiment_info:
+        label = sentiment_info.get("label", "neutral")
+        score = sentiment_info.get("score", 1.0)
+        sentiment_guide = f"\n- Predicted Lyrics Sentiment: {label} (confidence: {score:.2f})\n"
+        if label == "negative":
+            sentiment_guide += "- PREFER minor chord colors, slow or heavy harmonic pacing, and tense progressions to match this sentiment.\n"
+        elif label == "positive":
+            sentiment_guide += "- PREFER major chord colors, brighter or energetic chord voicing shifts, and optimistic cadences.\n"
+            
     return f"""
 AGENT: Chord Agent.
 Write only chord progressions for the coordinator plan. Return JSON only:
@@ -202,15 +212,25 @@ Context:
 
 Rules:
 - Style: {request.style}; Key: {request.key}; Mood: {request.mood}.
-- Chord direction: {blueprint["chords"]}.
+{sentiment_guide}- Chord direction: {blueprint["chords"]}.
 - Each section's chords array must contain exactly one chord per bar.
 - Use parseable chord symbols only, such as C, G, Am, Fmaj7, Dm7, G7, Esus4, A5.
 - Avoid defaulting to C-G-Am-F or Am-F-C-G.
 """.strip()
 
 
-def build_melody_agent_prompt(request: ComposeRequest, plan: Dict[str, Any], chord_doc: Dict[str, Any]) -> str:
+def build_melody_agent_prompt(request: ComposeRequest, plan: Dict[str, Any], chord_doc: Dict[str, Any], sentiment_info: Dict[str, Any] = None) -> str:
     blueprint = _style_blueprint(request.style)
+    sentiment_guide = ""
+    if sentiment_info:
+        label = sentiment_info.get("label", "neutral")
+        score = sentiment_info.get("score", 1.0)
+        sentiment_guide = f"\n- Predicted Lyrics Sentiment: {label} (confidence: {score:.2f})\n"
+        if label == "negative":
+            sentiment_guide += "- PREFER lower melodic contour, stepwise descents, expressive pauses, and somber intervals to match this sentiment.\n"
+        elif label == "positive":
+            sentiment_guide += "- PREFER rising melodic phrases, wider soaring leaps on chorus, and upbeat syncopation.\n"
+
     return f"""
 AGENT: Melody Agent.
 Write symbolic melody notes for each section. Return JSON only:
@@ -234,7 +254,7 @@ Chord Agent output:
 
 Rules:
 - Style: {request.style}; Key: {request.key}; Tempo: {request.tempo_bpm}; Time: {request.time_signature}.
-- Melody direction: {blueprint["melody"]}.
+{sentiment_guide}- Melody direction: {blueprint["melody"]}.
 - Use pitch names like C4, D#4, Bb4, or "rest".
 - Use duration_beats only from 0.25, 0.5, 1, 1.5, 2, 3, 4.
 - Each section melody should cover most of that section's bars.
@@ -748,46 +768,59 @@ Error:
             build_coordinator_prompt(request),
             repair_goal="coordinator song plan",
             temperature=max(0.2, request.creativity - 0.15),
-            max_tokens=1000,
+            max_tokens=2048,
         )
         plan = _normalize_plan(plan_raw, request)
 
-        chord_task = self._chat_json(
-            build_chord_agent_prompt(request, plan),
-            repair_goal="chord agent output",
-            temperature=request.creativity,
-            max_tokens=1400,
-        )
+        # Generate lyrics first to get sentiment context
         lyrics_task = self._chat_json(
             build_lyrics_agent_prompt(request, plan),
             repair_goal="lyrics agent output",
             temperature=request.creativity,
-            max_tokens=1400,
+            max_tokens=2048,
         )
         arrangement_task = self._chat_json(
             build_arrangement_agent_prompt(request, plan),
             repair_goal="arrangement agent output",
             temperature=max(0.4, request.creativity - 0.1),
-            max_tokens=1000,
+            max_tokens=2048,
         )
         drum_task = self._chat_json(
             build_drum_agent_prompt(request, plan),
             repair_goal="drum agent output",
             temperature=max(0.4, request.creativity - 0.05),
-            max_tokens=1000,
+            max_tokens=2048,
         )
-        chord_doc, lyrics_doc, arrangement_doc, drum_doc = await asyncio.gather(chord_task, lyrics_task, arrangement_task, drum_task)
+        lyrics_doc, arrangement_doc, drum_doc = await asyncio.gather(lyrics_task, arrangement_task, drum_task)
+
+        # Perform sentiment analysis on the generated lyrics
+        lyrics_list = lyrics_doc.get("lyrics", [])
+        if not lyrics_list and request.custom_lyrics:
+            lyrics_list = [request.custom_lyrics]
+        from .sentiment import analyze_lyrics_sentiment
+        sentiment_res = analyze_lyrics_sentiment(lyrics_list)
+        logger.info("Lyrics sentiment analysis result (compose_multi_agent): %s", sentiment_res)
+
+        # Now generate chords incorporating the lyrics sentiment
+        chord_doc = await self._chat_json(
+            build_chord_agent_prompt(request, plan, sentiment_info=sentiment_res),
+            repair_goal="chord agent output",
+            temperature=request.creativity,
+            max_tokens=2048,
+        )
+
+        # Generate melody and bass in parallel, passing sentiment to melody
         melody_task = self._chat_json(
-            build_melody_agent_prompt(request, plan, chord_doc),
+            build_melody_agent_prompt(request, plan, chord_doc, sentiment_info=sentiment_res),
             repair_goal="melody agent output",
             temperature=request.creativity,
-            max_tokens=1800,
+            max_tokens=3000,
         )
         bass_task = self._chat_json(
             build_bass_agent_prompt(request, plan, chord_doc),
             repair_goal="bass agent output",
             temperature=max(0.4, request.creativity - 0.05),
-            max_tokens=1000,
+            max_tokens=2048,
         )
         melody_doc, bass_doc = await asyncio.gather(melody_task, bass_task)
         composition = self._merge_multi_agent_outputs(request, plan, chord_doc, melody_doc, lyrics_doc, arrangement_doc, drum_doc, bass_doc)
@@ -796,19 +829,19 @@ Error:
             build_critic_agent_prompt(composition),
             repair_goal="critic agent output",
             temperature=0.2,
-            max_tokens=900,
+            max_tokens=1500,
         )
         mix_doc = await self._chat_json(
             build_mix_agent_prompt(request, composition),
             repair_goal="mix agent output",
             temperature=0.35,
-            max_tokens=900,
+            max_tokens=1500,
         )
         safety_doc = await self._chat_json(
             build_safety_agent_prompt(request, composition),
             repair_goal="commercial safety agent output",
             temperature=0.2,
-            max_tokens=900,
+            max_tokens=1500,
         )
         critic_notes = _normalize_lines(critic_doc.get("improvements"), "Critic agent accepted the editable draft.")
         if critic_doc.get("warnings"):
