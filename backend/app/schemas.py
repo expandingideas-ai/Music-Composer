@@ -23,7 +23,7 @@ class ComposeRequest(BaseModel):
 
 
 class MelodyNote(BaseModel):
-    pitch: Pitch = Field(..., min_length=2, max_length=8)
+    pitch: Pitch = Field(..., min_length=1, max_length=8)
     duration_beats: Duration = 1.0
     lyric_syllable: Optional[str] = Field(default=None, max_length=24)
 
@@ -40,9 +40,14 @@ class MelodyNote(BaseModel):
     @field_validator("pitch")
     @classmethod
     def clean_pitch(cls, value: str) -> str:
+        import re
         value = value.strip()
         if value.upper() == "REST":
             return "rest"
+        # If the LLM returns a bare note letter (e.g. 'F', 'Bb', 'C#') without
+        # an octave number, append octave 4 (middle range) automatically.
+        if re.fullmatch(r"[A-Ga-g](#|b|##|bb)?", value):
+            value = value.capitalize() + "4"
         return value
 
 
